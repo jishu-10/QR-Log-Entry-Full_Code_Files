@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR Entry Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+      :root {
+        --bg: #f6efe6;
+        --panel: rgba(255, 255, 255, 0.76);
+        --ink: #14110f;
+        --muted: #655c54;
+        --line: rgba(20, 17, 15, 0.12);
+        --accent: #0d8a73;
+        --accent-soft: rgba(13, 138, 115, 0.12);
+        --warn: #b85b2e;
+        --warn-soft: rgba(184, 91, 46, 0.14);
+        --ok: #146638;
+        --ok-soft: rgba(20, 102, 56, 0.12);
+        --radius: 22px;
+        --shadow: 0 22px 55px rgba(20, 17, 15, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Instrument Sans", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(13, 138, 115, 0.16), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(184, 91, 46, 0.14), transparent 26%),
+          linear-gradient(180deg, #fbf7f1 0%, #f6efe6 100%);
+      }
+
+      .shell {
+        width: min(1100px, calc(100% - 28px));
+        margin: 0 auto;
+        padding: 28px 0 40px;
+      }
+
+      .hero {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .title-block h1 {
+        margin: 0 0 10px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 0.96;
+        letter-spacing: -0.05em;
+      }
+
+      .title-block p {
+        margin: 0;
+        max-width: 620px;
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .clock {
+        padding: 14px 18px;
+        border-radius: 18px;
+        background: var(--panel);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        min-width: 210px;
+      }
+
+      .clock-label {
+        display: block;
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .clock-time {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.2rem;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+        gap: 18px;
+      }
+
+      .panel {
+        border-radius: var(--radius);
+        background: var(--panel);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .panel-pad,
+      .scanner-frame {
+        padding: 20px;
+      }
+
+      .frame-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.08rem;
+      }
+
+      .hint {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      button,
+      select {
+        font: inherit;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 11px 16px;
+        cursor: pointer;
+        transition: transform 0.16s ease, opacity 0.16s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+        transform: none;
+      }
+
+      .primary-btn {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .secondary-btn {
+        background: #ede3d6;
+        color: var(--ink);
+      }
+
+      .camera-select {
+        flex: 1 1 220px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        padding: 11px 14px;
+        background: rgba(255, 255, 255, 0.9);
+        min-width: 180px;
+      }
+
+      #reader {
+        min-height: 350px;
+        border-radius: 22px;
+        overflow: hidden;
+        background:
+          linear-gradient(135deg, rgba(13, 138, 115, 0.13), rgba(20, 17, 15, 0.05)),
+          #fff;
+        border: 1px dashed rgba(20, 17, 15, 0.18);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      #reader video {
+        border-radius: 20px;
+      }
+
+      .reader-shell {
+        position: relative;
+        border-radius: 22px;
+      }
+
+      .scan-line {
+        position: absolute;
+        top: 12%;
+        left: 9%;
+        right: 9%;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(13, 138, 115, 0.88);
+        box-shadow: 0 0 24px rgba(13, 138, 115, 0.46);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease;
+      }
+
+      .reader-shell.is-live .scan-line {
+        animation: scanSweep 2.2s ease-in-out infinite;
+        opacity: 0.8;
+      }
+
+      .reader-shell.is-processing .scan-line {
+        animation-duration: 0.75s;
+        background: rgba(20, 17, 15, 0.72);
+        box-shadow: 0 0 24px rgba(20, 17, 15, 0.28);
+      }
+
+      .reader-shell.flash-success #reader {
+        border-color: rgba(20, 102, 56, 0.58);
+        box-shadow: 0 0 0 5px rgba(20, 102, 56, 0.12);
+      }
+
+      .reader-shell.flash-warning #reader {
+        border-color: rgba(184, 91, 46, 0.58);
+        box-shadow: 0 0 0 5px rgba(184, 91, 46, 0.12);
+      }
+
+      @keyframes scanSweep {
+        0% {
+          top: 12%;
+        }
+
+        50% {
+          top: 84%;
+        }
+
+        100% {
+          top: 12%;
+        }
+      }
+
+      .status-banner {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        border: 1px solid transparent;
+        font-size: 0.95rem;
+      }
+
+      .tone-neutral {
+        background: rgba(20, 17, 15, 0.05);
+        border-color: rgba(20, 17, 15, 0.08);
+      }
+
+      .tone-info {
+        background: var(--accent-soft);
+        border-color: rgba(13, 138, 115, 0.24);
+      }
+
+      .tone-success {
+        background: var(--ok-soft);
+        border-color: rgba(20, 102, 56, 0.22);
+      }
+
+      .tone-warning {
+        background: var(--warn-soft);
+        border-color: rgba(184, 91, 46, 0.24);
+      }
+
+      .meta-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .meta-card {
+        padding: 18px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1px solid var(--line);
+      }
+
+      .meta-label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+      }
+
+      .meta-value {
+        font-size: 1rem;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+
+      .scan-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .pill-in {
+        color: #0e6d37;
+        background: rgba(20, 102, 56, 0.14);
+      }
+
+      .pill-out {
+        color: #a04821;
+        background: rgba(184, 91, 46, 0.16);
+      }
+
+      .footer-link {
+        margin-top: 14px;
+        display: inline-block;
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(20, 17, 15, 0.18);
+      }
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      
+      @media (max-width: 640px) {
+        .shell {
+          width: min(100% - 18px, 100%);
+          padding-top: 18px;
+        }
+
+        .panel-pad,
+        .scanner-frame {
+          padding: 16px;
+        }
+
+        #reader {
+          min-height: 280px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <div class="title-block">
+          <h1>QR Entry Scanner</h1>
+          <p>GitHub Pages hosts this scanner UI while Google Apps Script remains the backend API for validation, Sheets logging, and Drive-backed QR records.</p>
+        </div>
+        <aside class="clock">
+          <span class="clock-label">Live Time</span>
+          <div class="clock-time" id="clockTime">Loading...</div>
+        </aside>
+      </section>
+
+      <section class="layout">
+        <div class="panel scanner-frame">
+          <div class="frame-top">
+            <div>
+              <h2 class="section-title">Camera Scanner</h2>
+              <p class="hint">Use a real QR code. Manual/fake scan input is intentionally not provided.</p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="primary-btn" id="startButton">Start Scanner</button>
+            <button class="secondary-btn" id="stopButton" disabled>Stop</button>
+            <select class="camera-select" id="cameraSelect" disabled>
+              <option value="">Camera will load on start</option>
+            </select>
+          </div>
+
+          <div class="reader-shell" id="readerShell">
+            <div id="reader"></div>
+            <div class="scan-line" id="scanLine" aria-hidden="true"></div>
+          </div>
+
+          <div class="status-banner tone-neutral" id="statusBanner">
+            Waiting to start the camera scanner.
+          </div>
+        </div>
+
+        <aside class="meta-list">
+          <div class="panel panel-pad meta-card">
+            <span class="meta-label">Backend Status</span>
+            <div class="meta-value" id="projectStatus">Checking setup...</div>
+          </div>
+
+          <div class="panel panel-pad meta-card">
+            <span class="meta-label">Last Scan Result</span>
+            <div class="meta-value" id="lastScanResult">No scan processed yet.</div>
+          </div>
+
+          <div class="panel panel-pad meta-card">
+            <span class="meta-label">Scanned User</span>
+            <div class="meta-value" id="lastUserName">Waiting for scan...</div>
+          </div>
+
+          <div class="panel panel-pad meta-card">
+            <span class="meta-label">Timestamp</span>
+            <div class="meta-value" id="lastTimestamp">No timestamp yet.</div>
+          </div>
+
+          <div class="panel panel-pad meta-card">
+            <span class="meta-label">Admin Setup</span>
+            <div class="meta-value">The admin console is access-key protected and should be opened only by authorized maintainers.</div>
+          </div>
+        </aside>
+      </section>
+    </div>
+
+    <script src="assets/js/runtime-config.js"></script>
+    <script src="assets/js/api-client.js"></script>
+    <script src="assets/js/scanner-page.js"></script>
+  </body>
+</html>

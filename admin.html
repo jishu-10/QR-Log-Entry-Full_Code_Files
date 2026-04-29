@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR Admin Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #f4efe7;
+        --panel: rgba(255, 255, 255, 0.78);
+        --ink: #17120f;
+        --muted: #6a5f57;
+        --line: rgba(23, 18, 15, 0.12);
+        --accent: #146d5c;
+        --accent-soft: rgba(20, 109, 92, 0.12);
+        --warm: #b96a32;
+        --warm-soft: rgba(185, 106, 50, 0.14);
+        --radius: 22px;
+        --shadow: 0 24px 60px rgba(23, 18, 15, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Instrument Sans", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top right, rgba(20, 109, 92, 0.15), transparent 28%),
+          radial-gradient(circle at bottom left, rgba(185, 106, 50, 0.14), transparent 30%),
+          linear-gradient(180deg, #faf7f1 0%, #f4efe7 100%);
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 30px));
+        margin: 0 auto;
+        padding: 28px 0 42px;
+      }
+
+      .hero {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(2rem, 5vw, 3.15rem);
+        line-height: 0.97;
+        letter-spacing: -0.05em;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 680px;
+        color: var(--muted);
+      }
+
+      .hero-link {
+        display: inline-block;
+        padding: 12px 16px;
+        border-radius: 999px;
+        text-decoration: none;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        box-shadow: var(--shadow);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+      }
+
+      .panel {
+        border-radius: var(--radius);
+        background: var(--panel);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+
+      .panel h2 {
+        margin: 0 0 8px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.12rem;
+      }
+
+      .hint {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+
+      .status-bar {
+        margin-bottom: 18px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(23, 18, 15, 0.05);
+        border: 1px solid rgba(23, 18, 15, 0.08);
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 11px 16px;
+        cursor: pointer;
+        transition: transform 0.16s ease, opacity 0.16s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+      }
+
+      .primary-btn {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .secondary-btn {
+        background: #ece3d9;
+        color: var(--ink);
+      }
+
+      .danger-btn {
+        background: #f0d8ce;
+        color: #8f321d;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .stat-card {
+        border-radius: 18px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1px solid var(--line);
+      }
+
+      .stat-label {
+        display: block;
+        font-size: 0.77rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .stat-value {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.6rem;
+      }
+
+      .workspace-card {
+        display: block;
+        border-radius: 18px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      .workspace-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .workspace-card span {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .links {
+        display: grid;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .resource-link {
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(23, 18, 15, 0.16);
+        width: fit-content;
+      }
+
+      textarea,
+      input[type="password"],
+      input[type="text"],
+      input[type="number"],
+      select {
+        width: 100%;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px 16px;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 260px;
+        resize: vertical;
+      }
+
+      .field-block {
+        margin-bottom: 16px;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      code.inline-code {
+        background: rgba(23, 18, 15, 0.05);
+        border-radius: 8px;
+        padding: 3px 6px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+      }
+
+      th,
+      td {
+        padding: 12px 10px;
+        text-align: left;
+        border-bottom: 1px solid rgba(23, 18, 15, 0.08);
+        vertical-align: top;
+      }
+
+      th {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .result-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .badge-created {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .badge-skipped {
+        background: var(--warm-soft);
+        color: var(--warm);
+      }
+
+      .empty-state {
+        padding: 14px 0 0;
+        color: var(--muted);
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        color: var(--ink);
+      }
+
+      .toggle-row input {
+        width: auto;
+      }
+
+      .table-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .table-actions button {
+        padding: 8px 11px;
+        font-size: 0.82rem;
+      }
+
+      .status-pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .pill-active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .pill-inactive {
+        background: var(--warm-soft);
+        color: var(--warm);
+      }
+
+      @media (max-width: 980px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          width: min(100% - 18px, 100%);
+          padding-top: 18px;
+        }
+
+        .panel {
+          padding: 16px;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .workspace-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .field-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <div>
+          <h1>QR Admin Console</h1>
+          <p>GitHub Pages hosts this admin UI while the deployed Apps Script web app remains the backend API for setup, QR generation, Sheets logging, and Drive storage.</p>
+        </div>
+        <a class="hero-link" href="index.html">Open Scanner View</a>
+      </section>
+
+      <section class="panel" id="adminGate">
+        <h2>Admin Access</h2>
+        <p class="hint">Enter the Apps Script <code class="inline-code">ADMIN_ACCESS_KEY</code> to open setup, dashboard, reports, and moderation.</p>
+        <div class="field-block">
+          <label class="field-label" for="gateAdminKeyInput">Admin Access Key</label>
+          <input id="gateAdminKeyInput" type="password" autocomplete="current-password" placeholder="Required">
+        </div>
+        <div class="status-bar" id="gateStatus">Admin actions are locked until a valid key is entered.</div>
+        <div class="button-row">
+          <button class="primary-btn" id="unlockAdminButton">Unlock Admin</button>
+          <a class="hero-link" href="index.html">Back to Scanner</a>
+        </div>
+      </section>
+
+      <main id="adminContent" hidden>
+        <div class="status-bar" id="statusBar">
+          Loading project status...
+        </div>
+
+      <section class="grid">
+        <div class="panel">
+          <h2>Project Setup</h2>
+          <p class="hint">Run bootstrap once to create the required Google Sheet and Drive folder. This static page talks to your Apps Script web app over HTTPS.</p>
+
+          <div class="button-row">
+            <button class="primary-btn" id="bootstrapButton">Bootstrap Project</button>
+            <button class="secondary-btn" id="refreshButton">Refresh Status</button>
+            <button class="secondary-btn" id="loadSnapshotButton">Load Snapshot</button>
+          </div>
+
+          <div class="links" id="resourceLinks"></div>
+
+          <h2 style="margin-top: 24px;">Attendance Snapshot</h2>
+          <p class="hint">A lightweight upgrade-friendly dashboard built on top of the same Sheets structure.</p>
+          <div class="stats">
+            <div class="stat-card">
+              <span class="stat-label">Registered Users</span>
+              <div class="stat-value" id="statUsers">0</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Currently Inside</span>
+              <div class="stat-value" id="statInside">0</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Scans Today</span>
+              <div class="stat-value" id="statToday">0</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Scans This Week</span>
+              <div class="stat-value" id="statWeek">0</div>
+            </div>
+          </div>
+
+          <h2 style="margin-top: 24px;">GeoLocation Validation</h2>
+          <p class="hint">When enabled, scans must come from the configured location radius.</p>
+          <label class="toggle-row" for="geoEnabledInput">
+            <input id="geoEnabledInput" type="checkbox">
+            Require scanner location
+          </label>
+          <div class="field-grid">
+            <div class="field-block">
+              <label class="field-label" for="geoLatitudeInput">Latitude</label>
+              <input id="geoLatitudeInput" type="number" step="any" placeholder="0.000000">
+            </div>
+            <div class="field-block">
+              <label class="field-label" for="geoLongitudeInput">Longitude</label>
+              <input id="geoLongitudeInput" type="number" step="any" placeholder="0.000000">
+            </div>
+            <div class="field-block">
+              <label class="field-label" for="geoRadiusInput">Radius Meters</label>
+              <input id="geoRadiusInput" type="number" min="1" step="1" placeholder="100">
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="secondary-btn" id="saveGeoButton">Save Geo Rules</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>User Onboarding</h2>
+          <p class="hint">Paste CSV rows in the format <strong>name,email</strong>. The backend generates unique user IDs, creates QR images, stores them in Drive, and saves the user database in Sheets.</p>
+
+          <div class="field-block">
+            <label class="field-label" for="adminKeyInput">Admin Session</label>
+            <input id="adminKeyInput" type="password" placeholder="Session active after unlock" disabled>
+            <p class="hint" id="adminKeyHint">Unlock the console to start a protected session.</p>
+          </div>
+
+          <div class="field-block">
+            <span class="field-label">Backend API URL</span>
+            <code class="inline-code" id="backendUrl"></code>
+          </div>
+
+          <textarea id="csvInput" spellcheck="false">name,email
+Alice Johnson,alice@example.com
+Bob Shah,bob@example.com</textarea>
+
+          <div class="button-row" style="margin-top: 14px;">
+            <button class="primary-btn" id="generateButton">Generate QR IDs</button>
+            <a class="hero-link" href="users.html">Open User Moderation</a>
+            <a class="hero-link" href="reports.html">Open Reports</a>
+            <button class="secondary-btn" id="lockAdminButton">Lock Admin</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top: 18px;">
+        <h2>Admin Workspaces</h2>
+        <p class="hint">User details and reports live on dedicated authenticated pages and fetch data only after you request it.</p>
+        <div class="workspace-grid">
+          <a class="workspace-card" href="users.html">
+            <strong>User Detail Moderation</strong>
+            <span>Search by ID, name, email, date, time, and QR status. Bulk enable, disable, remove, or add users.</span>
+          </a>
+          <a class="workspace-card" href="reports.html">
+            <strong>Reports</strong>
+            <span>Generate overall, user-specific, or filter-based log reports with CSV output.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top: 18px;">
+        <h2>Generation Results</h2>
+        <p class="hint">QR files are stored in the project Drive folder and returned as shareable links.</p>
+        <div id="resultContainer" class="empty-state">No generation run yet.</div>
+      </section>
+      </main>
+    </div>
+
+    <script src="assets/js/runtime-config.js"></script>
+    <script src="assets/js/api-client.js"></script>
+    <script src="assets/js/admin-page.js"></script>
+  </body>
+</html>
